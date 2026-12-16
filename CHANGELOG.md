@@ -1,6 +1,29 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 3.25.0 - 2026-12-16
+### Features
+* Reduced the maximum size of a tracking request from 2.5 MB to 2 MB. Visitors whose data does not fit into a request are sent with the next one.
+* Reduced the default configuration refresh interval (`refresh_interval_minute`) from 60 to 5 minutes.
+* Switched to version 4 of the SDK configuration, where the targeting conditions of a segment form a tree of nested `AND` / `OR` groups.
+* The Cookie targeting condition now supports the "without taking the name into account" operator.
+* Added the `fetch_policy` parameter to the [`get_remote_visitor_data`][getRemoteVisitorData] and [`get_remote_visitor_data_async`][getRemoteVisitorDataAsync] methods. It allows skipping the request to the Data API when remote visitor data was already fetched for the visitor. A skipped call returns an empty list. The filter is not taken into account: a call is skipped even if the visitor's previous fetch used another filter. Available policies:
+  - `FetchPolicy.always()`: fetches on every call. This is the default.
+  - `FetchPolicy.per_session()`: fetches once per visitor session.
+  - `FetchPolicy.max_age(max_age_second)`: fetches only if the previous fetch is older than the given number of seconds.
+### Bug fixes
+* Fixed an issue where an excluded targeting condition was met when its type was unknown to the SDK or its parameters were invalid (for example, an operator unknown to the SDK). Such a condition is now never met.
+* Fixed an issue where an excluded targeting condition was met when the SDK could not evaluate it. This applies to a condition with an invalid value (for example, an invalid regular expression), and to a condition that refers to a segment or a feature flag that cannot itself be evaluated. Such a condition is now not met when the value or the reference is needed for the visitor.
+* Fixed an issue where the Custom data condition with the "among values" operator read the numbers `1` and `0` of its list as `true` and `false`, so the custom data values `1` and `0` were not matched.
+* The Custom data condition with the "is true" or "is false" operator now ignores the letter case of the custom data value (for example, `True`), as the other SDKs do.
+* Fixed an issue where an update of the SDK configuration during a feature flag evaluation could return the default variation for a feature flag of a mutually exclusive group, or apply the holdout or consent settings of the new configuration. An evaluation now uses one configuration.
+* Fixed an issue where a feature flag evaluation with tracking disabled (`track=False`) still tracked the holdout assignment of the visitor.
+* Fixed an issue where a cookie without a value, or a custom data value that is `None`, raised an error or hid the other values from the Cookie and Custom data targeting conditions. Such a value is now skipped.
+* Fixed an issue where adding the mapping identifier custom data again reset the state of the visitor already linked to the user ID. Such a visitor is now kept.
+
+[getRemoteVisitorData]: https://docs.kameleoon.com/developer-docs/sdks/web-sdks/python-sdk#get_remote_visitor_data
+[getRemoteVisitorDataAsync]: https://docs.kameleoon.com/developer-docs/sdks/web-sdks/python-sdk#get_remote_visitor_data_async
+
 ## 3.24.0 - 2026-11-23
 ### Features
 * Added the "greater than or equal to" (`>=`) and "less than or equal to" (`<=`) operators to the following targeting conditions:
